@@ -17,24 +17,16 @@
 <link rel="preload" href="font/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: "Shantell Sans"; src: url(font/shantell-sans.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
-@property --duvar { syntax: "<color>"; inherits: true; initial-value: #62c3bd; }
 
 :root {
   --ink: #2c2928;
-  --duvar: #62c3bd;          /* duvarın rengi saate göre değişir */
-  --yazi: var(--ink); --ters: #fff;
+  --duvar: #456a98;          /* hep aynı mavi */
+  --yazi: #fff; --ters: var(--ink);
   --yol: 1s;                 /* Gomez'in yürüme süresi, JS yazar */
   --boy: clamp(330px, 60svh, 580px);
   --zemin: 204px;            /* yer çizgisinin altında kalan kısım */
   --kenar: clamp(24px, 5vw, 76px);
-  transition: --duvar var(--yol) linear;
 }
-:root[data-an=mama] { --duvar: #f3b957; }
-:root[data-an=yazi] { --duvar: #62c3bd; }
-:root[data-an=kum]  { --duvar: #cdd27c; }
-:root[data-an=kutu] { --duvar: #9dc0e4; }
-:root[data-an=kule] { --duvar: #eba9b0; }
-:root[data-an=uyku] { --duvar: #456a98; --yazi: #fff; --ters: var(--ink); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
