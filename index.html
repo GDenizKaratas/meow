@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gomez Ito</title>
+<meta name="description" content="Masaüstünde yaşayan siyah beyaz bir kedi.">
+<meta property="og:title" content="Gomez Ito">
+<meta property="og:description" content="Masaüstünde yaşayan siyah beyaz bir kedi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gdenizkaratas.github.io/gomez/">
+<meta property="og:image" content="https://gdenizkaratas.github.io/gomez/media/onizleme.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l7 5h10l7-5 1 15c0 7-6 11-13 11S3 25 3 18z' fill='%23383433'/%3E%3Cpath d='M16 10l3 8c4 0 5 3 4 6-2 3-4 5-7 5s-5-2-7-5c-1-3 0-6 4-6z' fill='%23f6eeea'/%3E%3Ccircle cx='9.5' cy='15.5' r='2.6' fill='%23d3d66b'/%3E%3Ccircle cx='22.5' cy='15.5' r='2.6' fill='%23d3d66b'/%3E%3Cpath d='M14.5 19h3L16 21z' fill='%23e79aa2'/%3E%3C/svg%3E">
+<link rel="preload" href="font/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Shantell Sans"; src: url(font/shantell-sans.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@property --duvar { syntax: "<color>"; inherits: true; initial-value: #62c3bd; }
+
+:root {
+  --ink: #2c2928;
+  --duvar: #62c3bd;          /* duvarın rengi saate göre değişir */
+  --yazi: var(--ink); --ters: #fff;
+  --yol: 1s;                 /* Gomez'in yürüme süresi, JS yazar */
+  --boy: clamp(330px, 60svh, 580px);
+  --zemin: 204px;            /* yer çizgisinin altında kalan kısım */
+  --kenar: clamp(24px, 5vw, 76px);
+  transition: --duvar var(--yol) linear;
+}
+:root[data-an=mama] { --duvar: #f3b957; }
+:root[data-an=yazi] { --duvar: #62c3bd; }
+:root[data-an=kum]  { --duvar: #cdd27c; }
+:root[data-an=kutu] { --duvar: #9dc0e4; }
+:root[data-an=kule] { --duvar: #eba9b0; }
+:root[data-an=uyku] { --duvar: #456a98; --yazi: #fff; --ters: var(--ink); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 500 18px/1.5 "Shantell Sans", "Trebuchet MS", sans-serif; color: var(--ink); background: color-mix(in oklab, var(--duvar) 20%, #fff); overflow-x: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* oda */
+.oda { position: relative; height: 100svh; min-height: 660px; max-height: 1000px; overflow: hidden; }
+.duvar { position: absolute; inset: 0 0 var(--zemin); background: var(--duvar); border-bottom: 13px solid #fff; box-shadow: 0 2px 0 rgb(44 41 40 / .16); }
+.ust { position: relative; z-index: 2; padding: clamp(22px, 4.2svh, 44px) var(--kenar) 0; color: var(--yazi); transition: color .4s calc(var(--yol) * .4); }
+h1 { font-size: clamp(54px, 9.4vw, 136px); font-weight: 800; line-height: 1; letter-spacing: -.035em; margin-left: -.04em; }
+.ust > p { font-size: clamp(18px, 1.6vw, 22px); max-width: 33em; margin-top: .5em; text-wrap: balance; }
+.indir { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.indir a { display: block; padding: 13px 24px 12px; border: 2.5px solid var(--yazi); border-radius: 18px 22px 17px 23px; font-weight: 700; text-decoration: none; transition: transform .15s, color .4s, background-color .4s; }
+.indir a.ilk, .js-yok .indir a { background: var(--yazi); color: var(--ters); }
+.indir a:not(.ilk) { order: 1; }
+.indir a:hover { transform: translateY(-2px) rotate(-.6deg); }
+.indir a:active { transform: translateY(1px); }
+.ust .not { font-size: 16px; min-height: 1.5em; margin-top: 12px; }
+
+.saat { position: absolute; z-index: 1; right: var(--kenar); top: clamp(24px, 5svh, 52px); width: clamp(56px, 10vw, 138px); }
+.saat line { transform-origin: 50px 50px; transition: transform var(--yol) cubic-bezier(.4, 0, .3, 1); }
+
+.gomez { position: absolute; z-index: 1; left: 0; bottom: calc(var(--zemin) - 30px - var(--boy) * .16); height: var(--boy); aspect-ratio: 510 / 600; transform: translateX(var(--x, 30vw)); transition: transform var(--yol) linear; pointer-events: none; }
+.gomez img { display: block; width: 100%; height: 100%; transform-origin: 50% 84%; }
+.gomez img.sol { transform: scaleX(-1); }
+.gomez img.geldi { animation: geldi .42s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes geldi { from { transform: scale(1.04, .93); } }
+
+.yer { position: absolute; z-index: 2; inset: auto 0 0; height: calc(var(--zemin) - 74px); }
+.saatler { display: grid; grid-template-columns: repeat(6, 1fr); list-style: none; }
+.saatler li { text-align: center; }
+.saatler button { min-height: 44px; padding: 6px 15px 5px; border-radius: 15px 18px 14px 19px; font-weight: 600; font-variant-numeric: tabular-nums; background: rgb(255 255 255 / .75); }
+.saatler button:hover { background: #fff; transform: translateY(-2px); }
+.saatler button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.alt { width: max-content; max-width: 100%; margin: 0 auto; padding: 10px var(--kenar) 0; text-align: center; }
+.ne { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.35; text-wrap: balance; }
+
+.ipucu { font-size: 16px; margin-top: 2px; }
+.ipucu[hidden] { display: block; visibility: hidden; }
+
+/* yerin devamı */
+main { max-width: 1280px; padding: 36px var(--kenar) 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(40px, 8vw, 110px); }
+h2 { font-size: clamp(27px, 2.7vw, 36px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.bas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin-bottom: 18px; }
+.sec button { min-height: 44px; padding: 0 2px; margin-right: 16px; font-weight: 600; text-decoration: underline transparent 3px; text-underline-offset: 7px; }
+.sec button:hover { text-decoration-color: rgb(44 41 40 / .3); }
+.sec button[aria-pressed=true] { text-decoration-color: currentColor; }
+ol { padding-left: 1.5em; }
+ol li { padding-left: .3em; margin-bottom: .6em; }
+ol li::marker { font-weight: 800; }
+h3 { font-size: 18px; margin: 1em 0 .3em; }
+.js h3 { display: none; }
+b { font-weight: 800; }
+.huy { list-style: none; margin-top: 22px; }
+.huy li { margin-bottom: .6em; }
+.soz { grid-column: 1 / -1; margin-top: 12px; padding-top: 26px; border-top: 2.5px solid var(--ink); font-size: clamp(19px, 1.8vw, 23px); text-wrap: balance; }
+
+@media (max-width: 720px) {
+  :root { --boy: clamp(290px, 42svh, 370px); --zemin: 222px; }
+  .oda { min-height: 720px; max-height: 900px; }
+  h1 { font-size: clamp(48px, 15vw, 84px); }
+  .ust > p:not(.not) { max-width: 13.5em; }
+  .saat { top: 112px; width: 84px; }
+  .indir { gap: 10px; margin-top: 16px; max-width: 240px; }
+  .indir a { padding: 10px 17px 9px; font-size: 17px; }
+  .ust .not { font-size: 15px; line-height: 1.35; margin-top: 10px; max-width: 23em; }
+  .saatler { padding: 0 6px; }
+  .saatler button { padding: 6px 0 5px; width: calc(100% - 6px); max-width: 80px; font-size: 15px; }
+  .ipucu { font-size: 15px; }
+  .alt { padding-top: 8px; }
+  main { grid-template-columns: 1fr; gap: 40px; padding-top: 28px; padding-bottom: 56px; }
+  .soz { margin-top: 0; }
+}
+@media (max-width: 350px) { .indir a { padding-inline: 12px; } .saatler button { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, :root { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body class="js-yok">
+
+<header class="oda">
+  <div class="duvar"></div>
+
+  <div class="ust">
+    <h1>Gomez Ito</h1>
+    <p>Masaüstünde yaşayan bir kedi. Sen çalışırken o da çalışıyormuş gibi yapar.</p>
+    <div class="indir">
+      <!-- İndirme adresleri: sadece burada -->
+      <a data-os="win" href="https://github.com/GDenizKaratas/gomez/releases/latest/download/Gomez-Ito-Windows.exe">Windows için indir</a>
+      <a data-os="mac" href="https://github.com/GDenizKaratas/gomez/releases/latest/download/Gomez-Ito-Mac.dmg">Mac için indir</a>
+    </div>
+    <p class="not" id="not" role="status"><a href="#kur">Nasıl kurulur, aşağıda.</a></p>
+  </div>
+
+  <svg class="saat" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" fill="#fff" stroke="#2c2928" stroke-width="5"/>
+    <path d="M50 13v6M50 81v6M13 50h6M81 50h6" stroke="#2c2928" stroke-width="4" stroke-linecap="round"/>
+    <line id="akrep" x1="50" y1="50" x2="50" y2="31" stroke="#2c2928" stroke-width="7" stroke-linecap="round"/>
+    <line id="yelkovan" x1="50" y1="50" x2="50" y2="22" stroke="#2c2928" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="4.5" fill="#c3262e"/>
+  </svg>
+
+  <div class="gomez" id="gomez"><img id="kedi" src="media/yazi.png" width="510" height="600" alt="Gomez klavyede yazı yazıyor"></div>
+
+  <div class="yer">
+    <ul class="saatler" id="saatler" aria-label="Gomez'in günü"></ul>
+    <div class="alt" id="alt">
+    <p class="ne" id="ne" aria-live="polite">Çalışıyor. Sen ne yazarsan o da onu yazıyor.</p>
+    <p class="ipucu" id="ipucu" hidden>Başka bir saate bas, oraya yürüsün.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="kur" aria-labelledby="kur-b">
+    <div class="bas">
+      <h2 id="kur-b">Eve alması</h2>
+      <div class="sec" id="sec" hidden>
+        <button type="button" data-os="win">Windows</button><button type="button" data-os="mac">Mac</button>
+      </div>
+    </div>
+    <div data-kur="win">
+      <h3>Windows</h3>
+      <ol>
+        <li>İnen dosyayı aç.</li>
+        <li>“Windows bilgisayarınızı korudu” diye bir pencere çıkar. Gomez’i tanımıyor, normal. <b>Ek bilgi</b>’ye, sonra <b>Yine de çalıştır</b>’a bas.</li>
+        <li>Kurulumu bitir, Gomez’i aç.</li>
+      </ol>
+    </div>
+    <div data-kur="mac">
+      <h3>Mac</h3>
+      <ol>
+        <li>İnen dosyayı aç, Gomez’i yanındaki Applications klasörüne sürükle.</li>
+        <li>Oradan aç. Mac ilk seferinde izin vermez. Gomez’i tanımıyor, normal.</li>
+        <li><b>Sistem Ayarları</b>, <b>Gizlilik ve Güvenlik</b>. Aşağı in, <b>Yine de Aç</b>’a bas.</li>
+        <li>Aynı yerde <b>Giriş İzleme</b>’den Gomez’e izin ver. Yoksa seninle birlikte yazamaz.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="huy-b">
+    <h2 id="huy-b">Geldikten sonra</h2>
+    <ul class="huy">
+      <li><b>Ensesinden tut,</b> istediğin yere taşı.</li>
+      <li><b>Kafasını okşa,</b> hoşuna gider.</li>
+      <li><b>Çift tıkla,</b> maması gelsin.</li>
+      <li><b>Sağ tıkla,</b> yumak at ya da başka bir oyun seç.</li>
+      <li><b>Çağır,</b> canı isterse gelir.</li>
+    </ul>
+  </section>
+
+  <p class="soz">Bastığın tuşlar sadece Gomez’in patilerini oynatır. Hiçbir yere kaydedilmez, hiçbir yere gönderilmez.</p>
+</main>
+
+<script>
+(() => {
+  // Gomez'in günü: [dosya, saat, altındaki cümle, görselin tarifi]
+  const GUN = [
+    ['mama', '08.00', 'Kahvaltıda. Az önce de yemişti ama konuyu açmayalım.', 'Gomez mamasını yiyor'],
+    ['yazi', '10.30', 'Çalışıyor. Sen ne yazarsan o da onu yazıyor.', 'Gomez klavyede yazı yazıyor'],
+    ['kum',  '13.00', 'Kumunda. Ön patiler hep dışarıda. Bakmıyormuş gibi yap.', 'Gomez kumunda, ön patileri dışarı sarkmış'],
+    ['kutu', '15.30', 'Kutuda. Ona göre şu an görünmüyor.', 'Gomez karton kutudan bakıyor'],
+    ['kule', '18.00', 'Kulesine çıktı. Evi oradan yönetiyor.', 'Gomez kedi kulesinde'],
+    ['uyku', '23.00', 'Uyuyor. Önce yastığı yoğurdu, sonra yuvarlak oldu.', 'Gomez minderinde kıvrılmış uyuyor'],
+  ];
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const kok = document.documentElement, gomez = $('#gomez'), kedi = $('#kedi'), ne = $('#ne');
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)');
+  document.body.className = 'js';
+
+  /* ---- hangi bilgisayar ---- */
+  const ua = navigator.userAgent, dokun = navigator.maxTouchPoints > 1;
+  const telefon = /Android|iPhone|iPad|Mobile/i.test(ua) || (/Mac/.test(ua) && dokun);
+  const benim = /Mac|iPhone|iPad/.test(ua) ? 'mac' : 'win';
+  const kurulum = os => {
+    $$('[data-kur]').forEach(e => e.hidden = e.dataset.kur !== os);
+    $$('#sec button').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === os));
+  };
+  $('#sec').hidden = false;
+  $$('#sec button').forEach(b => b.onclick = () => kurulum(b.dataset.os));
+  const linkler = $('.indir'), ilk = $(`.indir a[data-os=${benim}]`);
+  ilk.classList.add('ilk'); linkler.prepend(ilk);
+  kurulum(benim);
+  if (telefon) $('#not').textContent = 'Gomez bilgisayarda yaşıyor, telefona sığmadı. Bu sayfayı bilgisayarından aç.';
+  else $$('.indir a').forEach(a => a.addEventListener('click', () => {
+    kurulum(a.dataset.os);
+    $('#not').innerHTML = '<a href="#kur">Yola çıktı. Kapıyı nasıl açacağın aşağıda.</a>';
+  }));
+
+  /* ---- oda ---- */
+  // hareketli hali inene kadar durağan resmi göster, inince değiştir
+  const inen = {};
+  const getir = ad => {
+    if (sakin.matches || inen[ad]) return;
+    inen[ad] = new Image(); inen[ad].src = `media/${ad}.webp`;
+  };
+  let sira = 0;
+  const resim = (ad, alt) => {
+    const no = ++sira;
+    if (alt) kedi.alt = alt;
+    getir(ad);
+    const w = !sakin.matches && inen[ad], koy = () => { if (no === sira && !sakin.matches) kedi.src = w.src; };
+    if (w && w.complete && w.naturalWidth) return koy();
+    kedi.src = `media/${ad}.png`;
+    if (w) w.addEventListener('load', koy, { once: true });
+  };
+  let simdi = -1, bekle = 0;
+  const dugme = GUN.map((g, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = g[1]; b.setAttribute('aria-label', `${g[1]}, ${g[3]}`);
+    b.onclick = () => { $('#ipucu').hidden = true; git(i); }; li.append(b); $('#saatler').append(li);
+    return b;
+  });
+  const yeri = i => {   // kedinin sol kenarı: düğmesinin üstü, ama ekrandan taşmadan
+    const r = dugme[i].getBoundingClientRect(), w = gomez.offsetWidth, W = kok.clientWidth, pay = w * .46;
+    return Math.max(pay, Math.min(W - pay, r.left + r.width / 2)) - w / 2;
+  };
+  const yaz = s => {    // cümle Gomez'in altında dursun
+    const alt = $('#alt'); alt.style.transform = ''; ne.textContent = s;
+    const bos = (kok.clientWidth - alt.offsetWidth) / 2, x = yeri(simdi) + gomez.offsetWidth / 2 - kok.clientWidth / 2;
+    alt.style.transform = `translateX(${Math.max(-bos, Math.min(bos, x))}px)`;
+  };
+  $('#ipucu').hidden = false;
+  const kur = dk => { $('#akrep').style.transform = `rotate(${dk / 2}deg)`; $('#yelkovan').style.transform = `rotate(${dk * 6}deg)`; };
+
+  function git(i, saat) {
+    if (i === simdi && !saat) return;
+    const [ad, s, cumle, alt] = GUN[i], x = yeri(i), bura = gomez.getBoundingClientRect().left;
+    const sure = sakin.matches ? 0 : Math.max(.7, Math.min(3.2, Math.abs(x - bura) / 330));
+    simdi = i; clearTimeout(bekle); getir(ad);
+    dugme.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+    kok.style.setProperty('--yol', sure + 's');
+    kok.dataset.an = ad;
+    gomez.style.setProperty('--x', x + 'px');
+    const [h, m] = (saat || s).split('.').map(Number); kur(h * 60 + m);
+    const vardi = () => {
+      kedi.className = ''; resim(ad, alt); void kedi.offsetWidth; kedi.className = 'geldi';
+      yaz(saat ? `Saat ${saat}. ${cumle}` : cumle);
+    };
+    if (!sure) return vardi();
+    kedi.className = x < bura ? 'sol' : ''; resim('yuru'); yaz('Geliyor.');
+    bekle = setTimeout(vardi, sure * 1000);
+  }
+
+  const d = new Date(), t = d.getHours() + d.getMinutes() / 60;
+  const ilkAn = t < 6 || t >= 22 ? 5 : t < 10 ? 0 : t < 13 ? 1 : t < 15 ? 2 : t < 17.5 ? 3 : 4;
+  // ilk gelişi: kapıdan, yani soldan
+  kok.style.setProperty('--yol', '0s');
+  gomez.style.setProperty('--x', -gomez.offsetWidth + 'px'); void gomez.offsetWidth;
+  git(ilkAn, `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`);
+
+  addEventListener('resize', () => { kok.style.setProperty('--yol', '0s'); gomez.style.setProperty('--x', yeri(simdi) + 'px'); yaz(ne.textContent); });
+  sakin.addEventListener('change', () => resim(GUN[simdi][0]));
+  addEventListener('load', () => GUN.forEach(g => { new Image().src = `media/${g[0]}.png`; }));
+  // düğmenin üstüne gelince o anı önden yükle
+  dugme.forEach((b, i) => ['pointerenter', 'focus'].forEach(e => b.addEventListener(e, () => getir(GUN[i][0]), { once: true })));
+})();
+</script>
+</body>
+</html>
