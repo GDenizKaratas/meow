@@ -15,18 +15,30 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l7 5h10l7-5 1 15c0 7-6 11-13 11S3 25 3 18z' fill='%23383433'/%3E%3Cpath d='M16 10l3 8c4 0 5 3 4 6-2 3-4 5-7 5s-5-2-7-5c-1-3 0-6 4-6z' fill='%23f6eeea'/%3E%3Ccircle cx='9.5' cy='15.5' r='2.6' fill='%23d3d66b'/%3E%3Ccircle cx='22.5' cy='15.5' r='2.6' fill='%23d3d66b'/%3E%3Cpath d='M14.5 19h3L16 21z' fill='%23e79aa2'/%3E%3C/svg%3E">
 <link rel="preload" href="font/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Duvar 5 dakikada bir sıradaki renge geçer; çizimden önce seçilir ki açılışta renk atlamasın
+(() => { const d = document.documentElement, sec = () => { d.dataset.renk = Math.floor(Date.now() / 3e5) % 6; setTimeout(sec, 3e5 - Date.now() % 3e5 + 50); }; sec(); })();
+</script>
 <style>
+@property --duvar { syntax: "<color>"; inherits: true; initial-value: #456a98; }
 @font-face { font-family: "Shantell Sans"; src: url(font/shantell-sans.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 
 :root {
   --ink: #2c2928;
-  --duvar: #456a98;          /* hep aynı mavi */
+  --duvar: #456a98;          /* 5 dakikada bir değişir, ilki mavi */
   --yazi: #fff; --ters: var(--ink);
   --yol: 1s;                 /* Gomez'in yürüme süresi, JS yazar */
   --boy: clamp(330px, 60svh, 580px);
   --zemin: 204px;            /* yer çizgisinin altında kalan kısım */
   --kenar: clamp(24px, 5vw, 76px);
+  transition: --duvar 1.5s linear;
 }
+:root:is([data-renk="1"], [data-renk="2"], [data-renk="3"], [data-renk="4"], [data-renk="5"]) { --yazi: var(--ink); --ters: #fff; }
+:root[data-renk="1"] { --duvar: #f3b957; }
+:root[data-renk="2"] { --duvar: #62c3bd; }
+:root[data-renk="3"] { --duvar: #eba9b0; }
+:root[data-renk="4"] { --duvar: #9dc0e4; }
+:root[data-renk="5"] { --duvar: #cdd27c; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
